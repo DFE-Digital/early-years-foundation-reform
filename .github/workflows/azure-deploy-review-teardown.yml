@@ -36,6 +36,13 @@ jobs:
         with:
           azcliversion: 2.74.0
           inlineScript: |
-            az webapp deployment slot delete --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --name ${{ vars.REVIEWAPP_NAME }} \
-              --slot ${{ env.PR_NUMBER }}
+            if az webapp deployment slot show \
+              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+              --name "${{ vars.REVIEWAPP_NAME }}" \
+              --slot "${{ env.PR_NUMBER }}" \
+              --output none 2>/dev/null; then
+              az webapp deployment slot delete \
+                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+                --name "${{ vars.REVIEWAPP_NAME }}" \
+                --slot "${{ env.PR_NUMBER }}"
+            fi

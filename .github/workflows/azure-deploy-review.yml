@@ -32,6 +32,10 @@ env:
   DOCKER_IMAGE: ghcr.io/dfe-digital/help-for-early-years-providers
   PR_NUMBER: pr-${{ github.event.number }}
 
+concurrency:
+  group: review-app-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy:
     if: contains(github.event.pull_request.labels.*.name, 'review')
@@ -91,20 +95,43 @@ jobs:
         with:
           azcliversion: 2.74.0
           inlineScript: |
-            az webapp config appsettings set --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --name ${{ vars.REVIEWAPP_NAME }} \
-              --output none
-            az webapp deployment slot create --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --name ${{ vars.REVIEWAPP_NAME }} \
-              --slot ${{ env.PR_NUMBER }} \
-              --configuration-source ${{ vars.REVIEWAPP_NAME }} \
-              --deployment-container-image-name ${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }} \
-              --output none
-            az webapp vnet-integration add --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --name ${{ vars.REVIEWAPP_NAME }} \
-              --slot ${{ env.PR_NUMBER }} \
-              --subnet ${{ secrets.AZURE_REVIEW_APP_SUBNET }} \
-              --vnet ${{ secrets.AZURE_VNET }}
+            if az webapp deployment slot show \
+              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+              --name "${{ vars.REVIEWAPP_NAME }}" \
+              --slot "${{ env.PR_NUMBER }}" \
+              --output none 2>/dev/null; then
+              az webapp config container set \
+                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+                --name "${{ vars.REVIEWAPP_NAME }}" \
+                --slot "${{ env.PR_NUMBER }}" \
+                --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
+                --output none
+            else
+              az webapp deployment slot create \
+                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+                --name "${{ vars.REVIEWAPP_NAME }}" \
+                --slot "${{ env.PR_NUMBER }}" \
+                --configuration-source "${{ vars.REVIEWAPP_NAME }}" \
+                --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
+                --output none
+            fi
+
+            integrated_subnet="$(az webapp vnet-integration list \
+              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+              --name "${{ vars.REVIEWAPP_NAME }}" \
+              --slot "${{ env.PR_NUMBER }}" \
+              --query "[0].subnetResourceId" \
+              --output tsv)"
+
+            if [ -z "$integrated_subnet" ]; then
+              az webapp vnet-integration add \
+                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+                --name "${{ vars.REVIEWAPP_NAME }}" \
+                --slot "${{ env.PR_NUMBER }}" \
+                --subnet "${{ secrets.AZURE_REVIEW_APP_SUBNET }}" \
+                --vnet "${{ secrets.AZURE_VNET }}"
+            fi
+
             az webapp config appsettings set --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
               --name ${{ vars.REVIEWAPP_NAME }} \
               --slot ${{ env.PR_NUMBER }} \
