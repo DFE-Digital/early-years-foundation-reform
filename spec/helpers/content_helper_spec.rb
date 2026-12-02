@@ -89,7 +89,7 @@ describe 'ContentHelper', type: :helper do
       end
 
       it 'renders the embedded video' do
-        expect(html).to have_selector('iframe')
+        expect(html).to have_css('iframe')
       end
 
       it 'renders an iframe with a title' do
@@ -109,7 +109,7 @@ describe 'ContentHelper', type: :helper do
       end
 
       it 'renders the embedded video' do
-        expect(html).to have_selector('iframe')
+        expect(html).to have_css('iframe')
       end
 
       it 'renders an iframe with a title' do
@@ -133,7 +133,7 @@ describe 'ContentHelper', type: :helper do
       end
 
       it 'renders the embedded video' do
-        expect(html).to have_selector('iframe')
+        expect(html).to have_css('iframe')
       end
 
       it 'renders an iframe with a title' do

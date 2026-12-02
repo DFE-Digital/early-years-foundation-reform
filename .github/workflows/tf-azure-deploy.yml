@@ -230,6 +230,20 @@ jobs:
             fi
           fi
 
+          appservice_defender_pricing_id="/subscriptions/${ARM_SUBSCRIPTION_ID}/providers/Microsoft.Security/pricings/AppServices"
+
+          if [ "$TF_VAR_environment" != "development" ] \
+            && [ "${{ inputs.refresh }}" != "true" ] \
+            && ! terraform state show 'azurerm_security_center_subscription_pricing.appservices[0]' >/dev/null 2>&1; then
+            if terraform state show 'azurerm_security_center_subscription_pricing.appservices' >/dev/null 2>&1; then
+              terraform state mv \
+                'azurerm_security_center_subscription_pricing.appservices' \
+                'azurerm_security_center_subscription_pricing.appservices[0]'
+            elif az rest --method get --url "https://management.azure.com${appservice_defender_pricing_id}?api-version=2023-01-01" --only-show-errors >/dev/null 2>&1; then
+              terraform import 'azurerm_security_center_subscription_pricing.appservices[0]' "$appservice_defender_pricing_id"
+            fi
+          fi
+
           export exitcode=0
 
           if ${{ inputs.refresh }}; then
