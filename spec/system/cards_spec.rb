@@ -8,7 +8,7 @@ RSpec.describe 'Card heading levels based on tier' do
       all('.dfe-card-container').each do |card|
         within card do
           expect(page).to have_css('h3.govuk-heading-m')
-          expect(page).not_to have_css('h2.govuk-heading-m')
+          expect(page).to have_no_css('h2.govuk-heading-m')
         end
       end
     end
@@ -23,7 +23,7 @@ RSpec.describe 'Card heading levels based on tier' do
       all('.dfe-card-container').each do |card|
         within card do
           expect(page).to have_css('h2.govuk-heading-m')
-          expect(page).not_to have_css('h3.govuk-heading-m')
+          expect(page).to have_no_css('h3.govuk-heading-m')
         end
       end
     end

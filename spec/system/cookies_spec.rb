@@ -9,26 +9,26 @@ RSpec.describe 'Selecting cookie options' do
     end
 
     it 'display cookie banner' do
-      expect(page).to have_content('Cookies on Help for early years providers')
+      expect(page).to have_text('Cookies on Help for early years providers')
     end
 
     context 'when cookie banner is displayed' do
       it 'visitor can click to read cookie policy' do
         click_on 'View cookies'
-        expect(page).to have_content('Cookies')
+        expect(page).to have_text('Cookies')
         expect(page).to have_current_path('/cookie-policy')
       end
 
       it 'visitor can click to accept analytics cookies' do
         click_on 'Accept analytics cookies'
         expect(track_analytics_cookie).to eq 'Yes'
-        expect(page).not_to have_content('Cookies on Help for early years providers')
+        expect(page).to have_no_text('Cookies on Help for early years providers')
       end
 
       it 'visitor can click to reject analytics cookies' do
         click_on 'Reject analytics cookies'
         expect(track_analytics_cookie).to eq 'No'
-        expect(page).not_to have_content('Cookies on Help for early years providers')
+        expect(page).to have_no_text('Cookies on Help for early years providers')
       end
     end
   end
