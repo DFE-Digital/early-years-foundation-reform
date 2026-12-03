@@ -17,13 +17,12 @@ env:
   DOCKER_IMAGE: ghcr.io/dfe-digital/help-for-early-years-providers
   PR_NUMBER: pr-${{ github.event.number }}
 
-concurrency:
-  group: review-app-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   teardown:
     if: github.event.action == 'closed' || github.event.label.name == 'review'
+    concurrency:
+      group: review-app-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     environment: development
 
