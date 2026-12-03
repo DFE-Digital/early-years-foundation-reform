@@ -124,13 +124,13 @@ jobs:
       - name: Check for VNet integration
         id: vnet
         run: |
-          subnet="$(az webapp vnet-integration list \
+          count="$(az webapp vnet-integration list \
             --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
             --name "${{ vars.REVIEWAPP_NAME }}" \
             --slot "${{ env.PR_NUMBER }}" \
-            --query "[0].subnetResourceId" \
+            --query "length(@)" \
             --output tsv)"
-          echo "integrated=$([ -n "$subnet" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "integrated=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Add VNet integration
         if: steps.vnet.outputs.integrated == 'false'
