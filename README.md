@@ -127,6 +127,10 @@ Outside development, console access (SCM/Kudu) is restricted only after a non-em
 - https://hfeyp-stage.scm.azurewebsites.net/webssh/host
 - https://hfeyp-prod.scm.azurewebsites.net/webssh/host
 
+SSH access uses the `app` account and public-key authentication. Configure the
+`SSH_PUBLIC_KEY` application setting with an authorized public key before
+opening WebSSH. Password authentication and direct root login are disabled.
+
 ## Monitoring
 
 [Sentry][sentry] is used to monitor production environments

@@ -38,6 +38,13 @@ else
 # Production
 #
 # ------------------------------------------------------------------------------
+  if [ -n "${SSH_PUBLIC_KEY:-}" ]
+  then
+    printf '%s\n' "${SSH_PUBLIC_KEY}" > /home/app/.ssh/authorized_keys
+    chown app:app /home/app/.ssh/authorized_keys
+    chmod 600 /home/app/.ssh/authorized_keys
+  fi
+
   if [ -z ${ENVIRONMENT} ]
   then
     echo "Azure ENVIRONMENT is not defined"

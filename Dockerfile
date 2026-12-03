@@ -3,7 +3,7 @@
 # ------------------------------------------------------------------------------
 FROM ruby:3.4.13-alpine AS base
 
-RUN apk add --no-cache --no-progress --no-check-certificate build-base less curl tzdata gcompat
+RUN apk add --no-cache --no-progress build-base less curl tzdata gcompat
 
 ENV TZ Europe/London
 
@@ -14,7 +14,7 @@ FROM base as deps
 
 LABEL org.opencontainers.image.description "Application Dependencies"
 
-RUN apk add --no-cache --no-progress --no-check-certificate postgresql-dev yarn yaml-dev
+RUN apk add --no-cache --no-progress postgresql-dev yarn yaml-dev
 
 ENV APP_HOME /build
 
@@ -42,8 +42,10 @@ LABEL org.opencontainers.image.source=https://github.com/DFE-Digital/early-years
 LABEL org.opencontainers.image.description "Help for Early Years Providers Rails Application"
 
 RUN echo "Welcome to the EYFS HfEYP Application" > /etc/motd
-RUN apk add --no-cache --no-progress --no-check-certificate postgresql-dev yarn openssh chromium
-RUN echo "root:Docker!" | chpasswd && cd /etc/ssh/ && ssh-keygen -A
+RUN apk add --no-cache --no-progress postgresql-dev yarn openssh chromium
+RUN addgroup -S app && adduser -S -G app -h /home/app -s /bin/ash app
+RUN mkdir -p /home/app/.ssh && chown -R app:app /home/app/.ssh && chmod 700 /home/app/.ssh
+RUN cd /etc/ssh/ && ssh-keygen -A
 
 ENV APP_HOME /srv
 ENV RAILS_ENV ${RAILS_ENV:-production}
@@ -90,7 +92,7 @@ CMD ["bundle", "exec", "rails", "server"]
 # ------------------------------------------------------------------------------
 FROM app as dev
 
-RUN apk add --no-cache --no-progress --no-check-certificate postgresql-client npm graphviz
+RUN apk add --no-cache --no-progress postgresql-client npm graphviz
 RUN npm install --global adr-log contentful-cli
 
 RUN bundle config unset without
@@ -102,7 +104,7 @@ RUN bundle install --no-binstubs --retry=10 --jobs=4
 # ------------------------------------------------------------------------------
 FROM app as test
 
-RUN apk add --no-cache --no-progress --no-check-certificate postgresql-client
+RUN apk add --no-cache --no-progress postgresql-client
 
 RUN bundle config unset without
 RUN bundle config set without development
