@@ -4,6 +4,7 @@ on:
   pull_request:
     types:
       - closed
+      - unlabeled # uses 'review'
 
 # Permissions for OIDC authentication
 permissions:
@@ -16,8 +17,13 @@ env:
   DOCKER_IMAGE: ghcr.io/dfe-digital/help-for-early-years-providers
   PR_NUMBER: pr-${{ github.event.number }}
 
+concurrency:
+  group: review-app-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   teardown:
+    if: github.event.action == 'closed' || github.event.label.name == 'review'
     runs-on: ubuntu-latest
     environment: development
 
@@ -30,19 +36,20 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # Destroy Web Application
-      - name: Destroy Azure Web Application
-        uses: azure/CLI@v3
-        with:
-          azcliversion: 2.74.0
-          inlineScript: |
-            if az webapp deployment slot show \
-              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-              --name "${{ vars.REVIEWAPP_NAME }}" \
-              --slot "${{ env.PR_NUMBER }}" \
-              --output none 2>/dev/null; then
-              az webapp deployment slot delete \
-                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-                --name "${{ vars.REVIEWAPP_NAME }}" \
-                --slot "${{ env.PR_NUMBER }}"
-            fi
+      - name: Check for existing review slot
+        id: slot
+        run: |
+          count="$(az webapp deployment slot list \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --query "length([?name=='${{ env.PR_NUMBER }}' || ends_with(name, '/${{ env.PR_NUMBER }}')])" \
+            --output tsv)"
+          echo "exists=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Delete review slot
+        if: steps.slot.outputs.exists == 'true'
+        run: |
+          az webapp deployment slot delete \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}"

@@ -89,54 +89,66 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # Deploy Web Application
-      - name: Deploy to Azure App Services
-        uses: azure/CLI@v3
-        with:
-          azcliversion: 2.74.0
-          inlineScript: |
-            if az webapp deployment slot show \
-              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-              --name "${{ vars.REVIEWAPP_NAME }}" \
-              --slot "${{ env.PR_NUMBER }}" \
-              --output none 2>/dev/null; then
-              az webapp config container set \
-                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-                --name "${{ vars.REVIEWAPP_NAME }}" \
-                --slot "${{ env.PR_NUMBER }}" \
-                --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
-                --output none
-            else
-              az webapp deployment slot create \
-                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-                --name "${{ vars.REVIEWAPP_NAME }}" \
-                --slot "${{ env.PR_NUMBER }}" \
-                --configuration-source "${{ vars.REVIEWAPP_NAME }}" \
-                --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
-                --output none
-            fi
+      - name: Check for existing review slot
+        id: slot
+        run: |
+          count="$(az webapp deployment slot list \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --query "length([?name=='${{ env.PR_NUMBER }}' || ends_with(name, '/${{ env.PR_NUMBER }}')])" \
+            --output tsv)"
+          echo "exists=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-            integrated_subnet="$(az webapp vnet-integration list \
-              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-              --name "${{ vars.REVIEWAPP_NAME }}" \
-              --slot "${{ env.PR_NUMBER }}" \
-              --query "[0].subnetResourceId" \
-              --output tsv)"
+      - name: Create review slot
+        if: steps.slot.outputs.exists == 'false'
+        run: |
+          az webapp deployment slot create \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}" \
+            --configuration-source "${{ vars.REVIEWAPP_NAME }}" \
+            --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
+            --output none
 
-            if [ -z "$integrated_subnet" ]; then
-              az webapp vnet-integration add \
-                --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
-                --name "${{ vars.REVIEWAPP_NAME }}" \
-                --slot "${{ env.PR_NUMBER }}" \
-                --subnet "${{ secrets.AZURE_REVIEW_APP_SUBNET }}" \
-                --vnet "${{ secrets.AZURE_VNET }}"
-            fi
+      - name: Update review slot image
+        if: steps.slot.outputs.exists == 'true'
+        run: |
+          az webapp config container set \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}" \
+            --container-image-name "${{ env.DOCKER_IMAGE }}:${{ env.PR_NUMBER }}" \
+            --output none
 
-            az webapp config appsettings set --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --name ${{ vars.REVIEWAPP_NAME }} \
-              --slot ${{ env.PR_NUMBER }} \
-              --slot-settings DOMAIN="${{ vars.REVIEWAPP_NAME }}-${{ env.PR_NUMBER }}.azurewebsites.net" \
-              --output none
+      - name: Check for VNet integration
+        id: vnet
+        run: |
+          subnet="$(az webapp vnet-integration list \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}" \
+            --query "[0].subnetResourceId" \
+            --output tsv)"
+          echo "integrated=$([ -n "$subnet" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Add VNet integration
+        if: steps.vnet.outputs.integrated == 'false'
+        run: |
+          az webapp vnet-integration add \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}" \
+            --subnet "${{ secrets.AZURE_REVIEW_APP_SUBNET }}" \
+            --vnet "${{ secrets.AZURE_VNET }}"
+
+      - name: Set review slot settings
+        run: |
+          az webapp config appsettings set \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.REVIEWAPP_NAME }}" \
+            --slot "${{ env.PR_NUMBER }}" \
+            --slot-settings DOMAIN="${{ vars.REVIEWAPP_NAME }}-${{ env.PR_NUMBER }}.azurewebsites.net" \
+            --output none
 
       # Add URL to Pull Request
       - name: Comment URL to PR
