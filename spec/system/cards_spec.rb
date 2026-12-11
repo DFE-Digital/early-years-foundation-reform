@@ -1,3 +1,5 @@
+require "rails_helper"
+
 RSpec.describe "Card heading levels based on tier" do
   describe "Homepage renders h3 for tier1 card" do
     before do
