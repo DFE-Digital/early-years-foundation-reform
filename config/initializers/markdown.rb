@@ -17,7 +17,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def download
-    pattern = build_regexp('download')
+    pattern = build_regexp("download")
     @output = output.gsub(pattern) do
       file_title, file_size, pdf_url, thumb_url, page_count = *Regexp.last_match(1).strip.split("\n")
       download_template.render(nil,
@@ -39,7 +39,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def two_thirds
-    pattern = build_regexp('two_thirds')
+    pattern = build_regexp("two_thirds")
     @output = output.gsub(pattern) do
       text, image = split_content Regexp.last_match(1)
       left_markup = nested_markdown(text)
@@ -59,7 +59,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def image_card
-    pattern = build_regexp('image_card')
+    pattern = build_regexp("image_card")
     @output = output.gsub(pattern) do
       title, text, image = *Regexp.last_match(1).strip.split("\n")
       image_card_template.render(nil, title: title, text: text, image: image)
@@ -72,7 +72,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def button
-    pattern = build_regexp('button')
+    pattern = build_regexp("button")
     @output = output.gsub(pattern) do
       text, link = hyperlink Regexp.last_match(1)
 
@@ -90,7 +90,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def external
-    pattern = build_regexp('external')
+    pattern = build_regexp("external")
     @output = output.gsub(pattern) do
       text, link = hyperlink Regexp.last_match(1)
 
@@ -112,7 +112,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor] CDT style
   def quote
-    pattern = build_regexp('quote')
+    pattern = build_regexp("quote")
     @output = output.gsub(pattern) do
       quote, citation = split_content Regexp.last_match(1)
       quote_template.render(nil, quote: nested_markdown(quote), citation: citation)
@@ -127,7 +127,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor] Govspeak style
   def blockquote
-    pattern = build_regexp('blockquote')
+    pattern = build_regexp("blockquote")
     @output = output.gsub(pattern) do
       quote, citation = split_content Regexp.last_match(1)
       blockquote_template.render(nil, quote: nested_markdown(quote), citation: citation)
@@ -142,7 +142,7 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def transcript
-    pattern = build_regexp('transcript')
+    pattern = build_regexp("transcript")
     @output = output.gsub(pattern) do
       transcript = Regexp.last_match(1)
       transcript_template.render(nil, transcript: nested_markdown(transcript))
@@ -159,10 +159,10 @@ class CustomPreprocessor < GovukMarkdown::Preprocessor
   #
   # @return [CustomPreprocessor]
   def video
-    pattern = build_regexp('video')
+    pattern = build_regexp("video")
     @output = output.gsub(pattern) do
       video_id, video_title, video_provider = Regexp.last_match(1).strip.split("\n")
-      video_site_url = !video_provider.nil? ? video_provider_url(video_provider) : 'https://www.youtube.com/embed'
+      video_site_url = !video_provider.nil? ? video_provider_url(video_provider) : "https://www.youtube.com/embed"
       params = video_provider_params(video_provider).to_param
       video_url = %(#{video_site_url}/#{video_id}?#{params})
 
@@ -175,19 +175,19 @@ private
 
   # @return [Hash]
   def video_provider_params(video_provider)
-    params = { enablejsapi: 1, origin: ENV['DOMAIN'] }
+    params = { enablejsapi: 1, origin: ENV["DOMAIN"] }
 
-    return params unless video_provider&.casecmp?('vimeo')
+    return params unless video_provider&.casecmp?("vimeo")
 
-    params.merge(max_quality: '1080p')
+    params.merge(max_quality: "1080p")
   end
 
   # @return [String]
   def video_provider_url(video_provider)
-    if video_provider.casecmp?('vimeo')
-      'https://player.vimeo.com/video'
+    if video_provider.casecmp?("vimeo")
+      "https://player.vimeo.com/video"
     else
-      'https://www.youtube.com/embed'
+      "https://www.youtube.com/embed"
     end
   end
 
@@ -195,7 +195,7 @@ private
   # @return [Array<String>]
   def split_content(content)
     content_end = content.split("\n").last
-    content_start = content.gsub(content_end, '')
+    content_start = content.gsub(content_end, "")
     [content_start, content_end]
   end
 
@@ -208,37 +208,37 @@ private
 
   # @return [Slim::Template]
   def download_template
-    @download_template ||= Slim::Template.new('app/views/markup/_downloadable_media.html.slim')
+    @download_template ||= Slim::Template.new("app/views/markup/_downloadable_media.html.slim")
   end
 
   # @return [Slim::Template]
   def image_card_template
-    @image_card_template ||= Slim::Template.new('app/views/markup/_image_card.html.slim')
+    @image_card_template ||= Slim::Template.new("app/views/markup/_image_card.html.slim")
   end
 
   # @return [Slim::Template]
   def two_thirds_template
-    @two_thirds_template ||= Slim::Template.new('app/views/markup/_two_thirds.html.slim')
+    @two_thirds_template ||= Slim::Template.new("app/views/markup/_two_thirds.html.slim")
   end
 
   # @return [Slim::Template]
   def quote_template
-    @quote_template ||= Slim::Template.new('app/views/markup/_quote.html.slim')
+    @quote_template ||= Slim::Template.new("app/views/markup/_quote.html.slim")
   end
 
   # @return [Slim::Template]
   def blockquote_template
-    @blockquote_template ||= Slim::Template.new('app/views/markup/_blockquote.html.slim')
+    @blockquote_template ||= Slim::Template.new("app/views/markup/_blockquote.html.slim")
   end
 
   # @return [Slim::Template]
   def transcript_template
-    @transcript_template ||= Slim::Template.new('app/views/markup/_transcript.html.slim')
+    @transcript_template ||= Slim::Template.new("app/views/markup/_transcript.html.slim")
   end
 
   # @return [Slim::Template]
   def video_template
-    @video_template ||= Slim::Template.new('app/views/markup/_video.html.slim')
+    @video_template ||= Slim::Template.new("app/views/markup/_video.html.slim")
   end
 end
 
@@ -254,7 +254,7 @@ end
 
 module CustomMarkdown
   def self.render(markdown, **options)
-    renderer = CustomRenderer.new(options, { with_toc_data: true, link_attributes: { class: 'govuk-link' } })
+    renderer = CustomRenderer.new(options, { with_toc_data: true, link_attributes: { class: "govuk-link" } })
     Redcarpet::Markdown.new(renderer, tables: true, no_intra_emphasis: true).render(markdown).strip
   end
 end

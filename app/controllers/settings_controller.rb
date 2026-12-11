@@ -3,7 +3,7 @@ class SettingsController < ApplicationController
     set_cookie_pref
 
     if settings_params[:settings_updated].present?
-      flash[:notice] = t(:preferences_saved_html, scope: 'settings')
+      flash[:notice] = t(:preferences_saved_html, scope: "settings")
     end
 
     redirect_to request_path
@@ -31,7 +31,7 @@ private
   end
 
   def track_analytics
-    params.fetch(:track_analytics, 'No')
+    params.fetch(:track_analytics, "No")
   end
 
   def template

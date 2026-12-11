@@ -8,7 +8,7 @@
 # @see https://govuk-components.x-govuk.org/components/header/
 #
 class HeaderComponent < GovukComponent::HeaderComponent
-  renders_many :action_links, 'ActionLinkItem'
+  renders_many :action_links, "ActionLinkItem"
 
   class ActionLinkItem < ViewComponent::Base
     def initialize(text:, href: nil, options: {})

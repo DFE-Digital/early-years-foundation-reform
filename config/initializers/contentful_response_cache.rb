@@ -15,8 +15,8 @@ module ContentfulResponseCache
   end
 
   TTL = 1.hour
-  KEY_PREFIX = 'contentful:resp'.freeze
-  DELIVERY_HOST = 'cdn.contentful.com'.freeze # delivery API only; never preview/management
+  KEY_PREFIX = "contentful:resp".freeze
+  DELIVERY_HOST = "cdn.contentful.com".freeze # delivery API only; never preview/management
 
   # Overrides Contentful::Client.get_http (a stateless class method).
   def get_http(url, query, headers = {}, proxy = {}, timeout = {})
@@ -34,7 +34,7 @@ module ContentfulResponseCache
     payload = {
       status: raw.status,
       body: raw.to_s,
-      headers: { 'Content-Encoding' => raw.headers['Content-Encoding'] },
+      headers: { "Content-Encoding" => raw.headers["Content-Encoding"] },
     }
     safe_write(key, payload)
     CachedResponse.new(payload[:status], payload[:body], payload[:headers])
@@ -60,7 +60,7 @@ private
   def content_version
     Page.cache_key
   rescue StandardError
-    'initial'
+    "initial"
   end
 
   def safe_read(key)
