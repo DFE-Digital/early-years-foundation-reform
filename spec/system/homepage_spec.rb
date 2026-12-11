@@ -1,47 +1,47 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'Homepage' do
+RSpec.describe "Homepage" do
   before do
-    allow(ENV).to receive(:[]).with('SHOW_IMPORTANT_BANNER').and_return('false')
-    visit '/'
+    allow(ENV).to receive(:[]).with("SHOW_IMPORTANT_BANNER").and_return("false")
+    visit "/"
   end
 
   specify do
-    within '#hero-layout' do
-      expect(page).to have_text 'Find helpful articles and resources to support you in your setting.'
+    within "#hero-layout" do
+      expect(page).to have_text "Find helpful articles and resources to support you in your setting."
     end
   end
 
-  it 'has the skip to main content link' do
-    expect(page).to have_link(href: '#main-content')
+  it "has the skip to main content link" do
+    expect(page).to have_link(href: "#main-content")
   end
 
-  it 'does not render the important banner' do
-    expect(page).to have_no_text('This is important information')
+  it "does not render the important banner" do
+    expect(page).to have_no_text("This is important information")
   end
 
-  it 'renders the page header' do
-    expect(page).to have_text('Home')
+  it "renders the page header" do
+    expect(page).to have_text("Home")
   end
 
-  it 'renders the Accessibility link in the footer' do
-    expect(page).to have_text('Accessibility')
+  it "renders the Accessibility link in the footer" do
+    expect(page).to have_text("Accessibility")
   end
 
-  it 'displays the feedback section on the page' do
+  it "displays the feedback section on the page" do
     # Check for specific content on the page
-    expect(page).to have_text('Give feedback to help us improve this website')
+    expect(page).to have_text("Give feedback to help us improve this website")
 
     # Check for the feedback link/button
     expect(page).to have_link(href: Rails.configuration.feedback_url)
   end
 
   # Check for the footer links
-  it 'displays the feedback link' do
-    expect(page).to have_link(I18n.t('links.footer.feedback'), href: Rails.configuration.feedback_url)
+  it "displays the feedback link" do
+    expect(page).to have_link(I18n.t("links.footer.feedback"), href: Rails.configuration.feedback_url)
   end
 
-  it 'displays the privacy policy link' do
-    expect(page).to have_link(I18n.t('links.footer.privacy_policy'), href: Rails.configuration.privacy_policy_url)
+  it "displays the privacy policy link" do
+    expect(page).to have_link(I18n.t("links.footer.privacy_policy"), href: Rails.configuration.privacy_policy_url)
   end
 end

@@ -1,7 +1,7 @@
 class Resource < ContentfulModel::Base
   extend ::Caching
 
-  self.content_type_id = 'helpResource'
+  self.content_type_id = "helpResource"
 
   belongs_to_many :pages
 
