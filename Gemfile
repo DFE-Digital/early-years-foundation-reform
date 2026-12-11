@@ -57,12 +57,10 @@ end
 group :test do
   gem "axe-core-capybara"
   gem "axe-core-rspec"
-  gem "axe-core-selenium"
   gem "capybara"
+  gem "capybara-playwright-driver"
   gem "launchy"
   gem "rspec-rails"
-  gem "selenium-webdriver"
   gem "show_me_the_cookies"
   gem "simplecov", require: false
-  gem "webdrivers"
 end
