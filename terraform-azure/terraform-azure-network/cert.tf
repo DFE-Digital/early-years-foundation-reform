@@ -64,19 +64,10 @@ resource "azurerm_key_vault_access_policy" "kv_gh_ap" {
   tenant_id    = data.azurerm_client_config.az_config.tenant_id
   object_id    = data.azurerm_client_config.az_config.object_id
 
-  secret_permissions = [
-    "Get",
-    "List",
-    "Set"
-  ]
-
   certificate_permissions = [
     "Create",
     "Get",
     "GetIssuers",
-    "Import",
-    "List",
-    "ListIssuers",
     "ManageContacts",
     "ManageIssuers",
     "SetIssuers",
@@ -97,10 +88,6 @@ resource "azurerm_key_vault_access_policy" "kv_mi_ap" {
   object_id    = azurerm_user_assigned_identity.kv_mi[0].principal_id
 
   secret_permissions = [
-    "Get"
-  ]
-
-  certificate_permissions = [
     "Get"
   ]
 }
