@@ -1,18 +1,18 @@
 class Page < ContentfulModel::Base
   extend ::Caching
 
-  self.content_type_id = 'helpPage'
+  self.content_type_id = "helpPage"
 
   has_many_nested :pages, root: -> { Page.home }
 
   # @return [Page]
   def self.home
-    by_slug 'home'
+    by_slug "home"
   end
 
   # @return [Page]
   def self.footer
-    by_slug('footer')
+    by_slug("footer")
   rescue ::HTTP::TimeoutError, ::Contentful::Error => e
     Rails.logger.error("Contentful timeout or error in Page.footer: #{e.class} - #{e.message}")
     nil
@@ -32,31 +32,31 @@ class Page < ContentfulModel::Base
 
   # @return [Array<Page>]
   def self.navigation_items
-    layout_collection('navigation_items') { home&.pages }
+    layout_collection("navigation_items") { home&.pages }
   end
 
   # @return [Array<Page>]
   def self.footer_items
-    layout_collection('footer_items') { footer&.pages }
+    layout_collection("footer_items") { footer&.pages }
   end
 
   # @return [String]
   def path
     root_slug = root&.slug
-    list = ['/', parent&.parent&.slug, parent&.slug, slug].join('/')
-    return list.squeeze('/') if root_slug.blank?
+    list = ["/", parent&.parent&.slug, parent&.slug, slug].join("/")
+    return list.squeeze("/") if root_slug.blank?
 
-    list.gsub(%r{/#{root_slug}/}, '').squeeze('/')
+    list.gsub(%r{/#{root_slug}/}, "").squeeze("/")
   end
 
   # @return [String] TODO: update model field with default and snake_case values
   def to_partial_path
-    page_style ? page_style.underscore : 'default'
+    page_style ? page_style.underscore : "default"
   end
 
   # @return [Hash{String=>String}]
   def breadcrumbs
-    root = { 'Home' => '/' }
+    root = { "Home" => "/" }
     list = [self, parent, parent&.parent, parent&.parent&.parent].compact.reverse
     list.shift
     list.each_with_object(root) do |page, crumbs|
@@ -66,12 +66,12 @@ class Page < ContentfulModel::Base
 
   # @return [Boolean]
   def cards?
-    page_style == 'cards'
+    page_style == "cards"
   end
 
   # @return [Boolean]
   def navigation?
-    page_style == 'side-nav'
+    page_style == "side-nav"
   end
 
   # @return [ContentfulModel::Asset, nil]
@@ -89,7 +89,7 @@ class Page < ContentfulModel::Base
 
   # @return [Boolean] child of the 'footer' page
   def footer?
-    parent&.slug == 'footer'
+    parent&.slug == "footer"
   end
 
   # @return [Boolean]
@@ -109,9 +109,9 @@ class Page < ContentfulModel::Base
 
   def main_content_link
     if tier1? || tier2? || tier3?
-      [path, '#main-content'].join('')
+      [path, "#main-content"].join("")
     else
-      '#main-content'
+      "#main-content"
     end
   end
 

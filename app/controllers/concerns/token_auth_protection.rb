@@ -6,7 +6,7 @@ module TokenAuthProtection
 
 private
 
-  def enforce_token_auth!(scope:, valid:, unauthorized_payload: { status: 'invalid secure header' })
+  def enforce_token_auth!(scope:, valid:, unauthorized_payload: { status: "invalid secure header" })
     if valid
       clear_failed_token_auth(scope)
       return true
@@ -14,7 +14,7 @@ private
 
     if token_auth_rate_limited?(scope)
       Rails.logger.warn("[BotAuth] rate limited scope=#{scope} ip=#{token_auth_ip} path=#{request.path}")
-      render json: { status: 'rate limited' }, status: :too_many_requests
+      render json: { status: "rate limited" }, status: :too_many_requests
       return false
     end
 
@@ -48,6 +48,6 @@ private
   end
 
   def token_auth_ip
-    request.remote_ip.presence || 'unknown'
+    request.remote_ip.presence || "unknown"
   end
 end

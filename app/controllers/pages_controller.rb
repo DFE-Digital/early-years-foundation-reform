@@ -3,7 +3,7 @@ class PagesController < ApplicationController
                 :slug,
                 :section,
                 :breadcrumbs
-  layout 'hero'
+  layout "hero"
 
   def index
     render_not_found if page.nil?
@@ -22,7 +22,7 @@ class PagesController < ApplicationController
 private
 
   def render_not_found
-    render 'errors/not_found', layout: 'application', status: :not_found, formats: [:html]
+    render "errors/not_found", layout: "application", status: :not_found, formats: [:html]
   end
 
   def breadcrumbs

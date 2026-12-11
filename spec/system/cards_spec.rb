@@ -1,29 +1,29 @@
-RSpec.describe 'Card heading levels based on tier' do
-  describe 'Homepage renders h3 for tier1 card' do
+RSpec.describe "Card heading levels based on tier" do
+  describe "Homepage renders h3 for tier1 card" do
     before do
-      visit '/'
+      visit "/"
     end
 
-    it 'renders h3 for tier1 card' do
-      all('.dfe-card-container').each do |card|
+    it "renders h3 for tier1 card" do
+      all(".dfe-card-container").each do |card|
         within card do
-          expect(page).to have_css('h3.govuk-heading-m')
-          expect(page).to have_no_css('h2.govuk-heading-m')
+          expect(page).to have_css("h3.govuk-heading-m")
+          expect(page).to have_no_css("h2.govuk-heading-m")
         end
       end
     end
   end
 
-  describe 'Section page renders h2 for tier2 card' do
+  describe "Section page renders h2 for tier2 card" do
     before do
-      visit '/areas-of-learning'
+      visit "/areas-of-learning"
     end
 
-    it 'renders h2 for tier2 card' do
-      all('.dfe-card-container').each do |card|
+    it "renders h2 for tier2 card" do
+      all(".dfe-card-container").each do |card|
         within card do
-          expect(page).to have_css('h2.govuk-heading-m')
-          expect(page).to have_no_css('h3.govuk-heading-m')
+          expect(page).to have_css("h2.govuk-heading-m")
+          expect(page).to have_no_css("h3.govuk-heading-m")
         end
       end
     end

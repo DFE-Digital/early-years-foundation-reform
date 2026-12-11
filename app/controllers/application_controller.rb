@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  layout 'application'
+  layout "application"
 
   default_form_builder(GOVUKDesignSystemFormBuilder::FormBuilder)
 
@@ -13,7 +13,7 @@ class ApplicationController < ActionController::Base
   helper_method :menu_item, :section
 
   def check
-    render json: { status: 'OK', version: release_version, sha: ENV['SHA'], environment: Rails.env }, status: :ok
+    render json: { status: "OK", version: release_version, sha: ENV["SHA"], environment: Rails.env }, status: :ok
   end
 
 protected
@@ -31,7 +31,7 @@ protected
   end
 
   def release_version
-    ENV.fetch('RELEASE_VERSION', '-')
+    ENV.fetch("RELEASE_VERSION", "-")
   end
 
 private
@@ -45,11 +45,11 @@ private
   end
 
   def section
-    ''
+    ""
   end
 
   def not_found
-    raise ActionController::RoutingError, 'Not Found'
+    raise ActionController::RoutingError, "Not Found"
   end
 
   def after_sign_out_path_for(_resource_or_scope)
