@@ -1,11 +1,11 @@
 # Require nocov config to exclude images from coverage
-require_relative 'simplecov_nocov'
+require_relative "simplecov_nocov"
 SimpleCov.minimum_coverage 91
 
-require 'pry'
-require 'capybara/rspec'
-require 'axe-rspec'
-require 'webdrivers/chromedriver'
+require "pry"
+require "capybara/rspec"
+require "axe-rspec"
+require "webdrivers/chromedriver"
 
 Capybara.register_driver :chrome_headless do |app|
   options = Selenium::WebDriver::Options.chrome(
@@ -89,7 +89,7 @@ RSpec.configure do |config|
   #   # Allows RSpec to persist some state between runs in order to support
   #   # the `--only-failures` and `--next-failure` CLI options. We recommend
   #   # you configure your source control system to ignore this file.
-  config.example_status_persistence_file_path = 'spec/examples.txt'
+  config.example_status_persistence_file_path = "spec/examples.txt"
 
   #
   #   # Limits the available syntax to the non-monkey patched syntax that is
@@ -103,7 +103,7 @@ RSpec.configure do |config|
   # file, and it's useful to allow more verbose output when running an
   # individual spec file.
   if config.files_to_run.one?
-    config.default_formatter = 'doc'
+    config.default_formatter = "doc"
   end
 
   # Print the 10 slowest examples and example groups at the

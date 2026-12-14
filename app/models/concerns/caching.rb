@@ -1,4 +1,4 @@
-require 'securerandom'
+require "securerandom"
 
 #
 # Class-level caching split by what is marshal-safe:
@@ -43,9 +43,9 @@ module Caching
   # @return [String] default "initial"
   def cache_key
     if shared_cache?
-      Rails.cache.fetch(shared_key('cache_key'), expires_in: 30.days) { 'initial' }
+      Rails.cache.fetch(shared_key("cache_key"), expires_in: 30.days) { "initial" }
     else
-      cache.get_or_default('cache_key', 'initial')
+      cache.get_or_default("cache_key", "initial")
     end
   end
 
@@ -71,10 +71,10 @@ module Caching
     new_key = SecureRandom.uuid
 
     if shared_cache?
-      Rails.cache.write(shared_key('cache_key'), new_key, expires_in: 30.days)
+      Rails.cache.write(shared_key("cache_key"), new_key, expires_in: 30.days)
     else
       cache.clear if cache.size > 2_000
-      cache.get_and_set('cache_key', new_key)
+      cache.get_and_set("cache_key", new_key)
     end
   end
 
@@ -135,23 +135,23 @@ private
   def circuit_open?
     return false unless shared_cache?
 
-    Rails.cache.read(shared_key('contentful_circuit_open')).present?
+    Rails.cache.read(shared_key("contentful_circuit_open")).present?
   end
 
   def register_circuit_failure!
     return unless shared_cache?
 
-    failures = Rails.cache.increment(shared_key('contentful_failure_count'), 1, expires_in: CIRCUIT_OPEN_DURATION)
+    failures = Rails.cache.increment(shared_key("contentful_failure_count"), 1, expires_in: CIRCUIT_OPEN_DURATION)
     return unless failures.to_i >= CIRCUIT_FAILURE_THRESHOLD
 
-    Rails.cache.write(shared_key('contentful_circuit_open'), true, expires_in: CIRCUIT_OPEN_DURATION)
+    Rails.cache.write(shared_key("contentful_circuit_open"), true, expires_in: CIRCUIT_OPEN_DURATION)
   end
 
   def clear_circuit_breaker!
     return unless shared_cache?
 
-    Rails.cache.delete(shared_key('contentful_failure_count'))
-    Rails.cache.delete(shared_key('contentful_circuit_open'))
+    Rails.cache.delete(shared_key("contentful_failure_count"))
+    Rails.cache.delete(shared_key("contentful_circuit_open"))
   end
 
   def retryable_contentful_error?(error)
@@ -182,7 +182,7 @@ private
     headers = response.respond_to?(:headers) ? response.headers : nil
     return nil unless headers
 
-    value = headers['Retry-After'] || headers['retry-after']
+    value = headers["Retry-After"] || headers["retry-after"]
     return nil if value.blank?
 
     seconds = Float(value, exception: false)

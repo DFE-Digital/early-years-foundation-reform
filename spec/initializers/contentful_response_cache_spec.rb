@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 #
 # The response cache prepends onto Contentful::Client.get_http and caches the raw
@@ -24,12 +24,12 @@ RSpec.describe ContentfulResponseCache do
       klass.singleton_class.prepend(described_class)
     end
   end
-  let(:delivery_url) { 'https://cdn.contentful.com/spaces/x/environments/master/entries' }
+  let(:delivery_url) { "https://cdn.contentful.com/spaces/x/environments/master/entries" }
 
   # Stand-in for the `http` gem's raw response.
   def raw(status, body, encoding = nil)
     instance_double(HTTP::Response).tap do |response|
-      allow(response).to receive_messages(status:, to_s: body, headers: { 'Content-Encoding' => encoding })
+      allow(response).to receive_messages(status:, to_s: body, headers: { "Content-Encoding" => encoding })
     end
   end
 
@@ -41,9 +41,9 @@ RSpec.describe ContentfulResponseCache do
     Rails.cache = previous
   end
 
-  before { allow(Page).to receive(:cache_key).and_return('v1') }
+  before { allow(Page).to receive(:cache_key).and_return("v1") }
 
-  it 'serves the second delivery call from the cache (one Contentful hit)' do
+  it "serves the second delivery call from the cache (one Contentful hit)" do
     client.raws = [raw(200, '{"items":[]}')]
 
     first = client.get_http(delivery_url, {})
@@ -55,30 +55,30 @@ RSpec.describe ContentfulResponseCache do
     expect(client.hits).to eq(1)
   end
 
-  it 'reconstructs status, body and Content-Encoding from the cache' do
-    client.raws = [raw(200, 'GZIPPED-BYTES', 'gzip')]
+  it "reconstructs status, body and Content-Encoding from the cache" do
+    client.raws = [raw(200, "GZIPPED-BYTES", "gzip")]
     client.get_http(delivery_url, {}) # populate
 
     cached = client.get_http(delivery_url, {})
 
     expect(cached.status).to eq(200)
-    expect(cached.to_s).to eq('GZIPPED-BYTES')
-    expect(cached.headers['Content-Encoding']).to eq('gzip')
+    expect(cached.to_s).to eq("GZIPPED-BYTES")
+    expect(cached.headers["Content-Encoding"]).to eq("gzip")
     expect(client.hits).to eq(1)
   end
 
-  it 'rolls the cache when the content version (cache_key) changes' do
-    client.raws = [raw(200, 'v1-body'), raw(200, 'v2-body')]
+  it "rolls the cache when the content version (cache_key) changes" do
+    client.raws = [raw(200, "v1-body"), raw(200, "v2-body")]
 
-    expect(client.get_http(delivery_url, {}).to_s).to eq('v1-body')
+    expect(client.get_http(delivery_url, {}).to_s).to eq("v1-body")
 
-    allow(Page).to receive(:cache_key).and_return('v2') # webhook bumped the version
-    expect(client.get_http(delivery_url, {}).to_s).to eq('v2-body')
+    allow(Page).to receive(:cache_key).and_return("v2") # webhook bumped the version
+    expect(client.get_http(delivery_url, {}).to_s).to eq("v2-body")
     expect(client.hits).to eq(2)
   end
 
-  it 'does not cache non-200 responses' do
-    client.raws = [raw(500, 'err'), raw(500, 'err')]
+  it "does not cache non-200 responses" do
+    client.raws = [raw(500, "err"), raw(500, "err")]
 
     client.get_http(delivery_url, {})
     client.get_http(delivery_url, {})
@@ -86,9 +86,9 @@ RSpec.describe ContentfulResponseCache do
     expect(client.hits).to eq(2)
   end
 
-  it 'does not cache non-delivery hosts (preview/management)' do
-    preview_url = 'https://preview.contentful.com/spaces/x/environments/master/entries'
-    client.raws = [raw(200, 'a'), raw(200, 'b')]
+  it "does not cache non-delivery hosts (preview/management)" do
+    preview_url = "https://preview.contentful.com/spaces/x/environments/master/entries"
+    client.raws = [raw(200, "a"), raw(200, "b")]
 
     client.get_http(preview_url, {})
     client.get_http(preview_url, {})
@@ -96,9 +96,9 @@ RSpec.describe ContentfulResponseCache do
     expect(client.hits).to eq(2)
   end
 
-  it 'is a no-op without a shared cache (NullStore)' do
+  it "is a no-op without a shared cache (NullStore)" do
     Rails.cache = ActiveSupport::Cache::NullStore.new
-    client.raws = [raw(200, 'x'), raw(200, 'x')]
+    client.raws = [raw(200, "x"), raw(200, "x")]
 
     client.get_http(delivery_url, {})
     client.get_http(delivery_url, {})

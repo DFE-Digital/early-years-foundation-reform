@@ -1,40 +1,40 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Page, type: :model do
   subject(:page) { described_class.by_slug(slug) }
 
-  describe '.by_slug' do
+  describe ".by_slug" do
     before { described_class.cache.clear }
     after { described_class.cache.clear }
 
-    it 'does not cache nil results' do
+    it "does not cache nil results" do
       contentful_page = instance_double(described_class)
 
       allow(described_class).to receive(:find_by)
-        .with(slug: 'home')
+        .with(slug: "home")
         .and_return([], [contentful_page])
 
-      expect(described_class.by_slug('home')).to be_nil
-      expect(described_class.by_slug('home')).to eq contentful_page
+      expect(described_class.by_slug("home")).to be_nil
+      expect(described_class.by_slug("home")).to eq contentful_page
       expect(described_class).to have_received(:find_by).twice
     end
 
-    it 'reuses a cached non-nil result (in-process)' do
+    it "reuses a cached non-nil result (in-process)" do
       contentful_page = instance_double(described_class)
 
       allow(described_class).to receive(:find_by)
-        .with(slug: 'home')
+        .with(slug: "home")
         .and_return([contentful_page])
 
-      expect(described_class.by_slug('home')).to eq contentful_page
-      expect(described_class.by_slug('home')).to eq contentful_page
+      expect(described_class.by_slug("home")).to eq contentful_page
+      expect(described_class.by_slug("home")).to eq contentful_page
       expect(described_class).to have_received(:find_by).once
     end
   end
 
-  describe 'hierarchy' do
-    context 'when home' do
-      let(:slug) { 'home' }
+  describe "hierarchy" do
+    context "when home" do
+      let(:slug) { "home" }
 
       specify { expect(page).to be_root }
       specify { expect(page).not_to be_tier1 }
@@ -43,8 +43,8 @@ RSpec.describe Page, type: :model do
       specify { expect(page).not_to be_footer }
     end
 
-    context 'when tier 1' do
-      let(:slug) { 'areas-of-learning' }
+    context "when tier 1" do
+      let(:slug) { "areas-of-learning" }
 
       specify { expect(page).not_to be_root }
       specify { expect(page).to be_tier1 }
@@ -53,8 +53,8 @@ RSpec.describe Page, type: :model do
       specify { expect(page).not_to be_footer }
     end
 
-    context 'when tier 2' do
-      let(:slug) { 'communication-and-language' }
+    context "when tier 2" do
+      let(:slug) { "communication-and-language" }
 
       specify { expect(page).not_to be_root }
       specify { expect(page).not_to be_tier1 }
@@ -63,8 +63,8 @@ RSpec.describe Page, type: :model do
       specify { expect(page).not_to be_footer }
     end
 
-    context 'when tier 3' do
-      let(:slug) { 'interactions' }
+    context "when tier 3" do
+      let(:slug) { "interactions" }
 
       specify { expect(page).not_to be_root }
       specify { expect(page).not_to be_tier1 }
@@ -73,8 +73,8 @@ RSpec.describe Page, type: :model do
       specify { expect(page).not_to be_footer }
     end
 
-    context 'when footer' do
-      let(:slug) { 'footer' }
+    context "when footer" do
+      let(:slug) { "footer" }
 
       specify { expect(page).to be_root }
       specify { expect(page).not_to be_tier1 }
@@ -82,8 +82,8 @@ RSpec.describe Page, type: :model do
       specify { expect(page).not_to be_tier3 }
       specify { expect(page).not_to be_footer }
 
-      describe 'page' do
-        let(:slug) { 'accessibility' }
+      describe "page" do
+        let(:slug) { "accessibility" }
 
         specify { expect(page).not_to be_root }
         specify { expect(page).to be_tier1 }
@@ -94,9 +94,9 @@ RSpec.describe Page, type: :model do
     end
   end
 
-  describe '#breadcrumbs' do
-    context 'when footer page' do
-      let(:slug) { 'accessibility' }
+  describe "#breadcrumbs" do
+    context "when footer page" do
+      let(:slug) { "accessibility" }
 
       specify do
         expect(page.breadcrumbs).to be_a Hash
@@ -105,106 +105,106 @@ RSpec.describe Page, type: :model do
           Accessibility
         ]
         expect(page.breadcrumbs.values).to eq [
-          '/',
-          '/accessibility',
+          "/",
+          "/accessibility",
         ]
       end
     end
 
-    context 'when tier 3' do
-      let(:slug) { 'interactions' }
+    context "when tier 3" do
+      let(:slug) { "interactions" }
 
       specify do
         expect(page.breadcrumbs).to be_a Hash
         expect(page.breadcrumbs.keys).to eq [
-          'Home',
-          'Areas of learning',
-          'Communication and language',
-          'Interactions',
+          "Home",
+          "Areas of learning",
+          "Communication and language",
+          "Interactions",
         ]
         expect(page.breadcrumbs.values).to eq [
-          '/',
-          '/areas-of-learning',
-          '/areas-of-learning/communication-and-language',
-          '/areas-of-learning/communication-and-language/interactions',
+          "/",
+          "/areas-of-learning",
+          "/areas-of-learning/communication-and-language",
+          "/areas-of-learning/communication-and-language/interactions",
         ]
       end
     end
   end
 
-  describe '#path' do
-    context 'when tier 1' do
-      let(:slug) { 'areas-of-learning' }
+  describe "#path" do
+    context "when tier 1" do
+      let(:slug) { "areas-of-learning" }
 
-      specify { expect(page.path).to eq '/areas-of-learning' }
+      specify { expect(page.path).to eq "/areas-of-learning" }
     end
 
-    context 'when tier 2' do
-      let(:slug) { 'communication-and-language' }
+    context "when tier 2" do
+      let(:slug) { "communication-and-language" }
 
-      specify { expect(page.path).to eq '/areas-of-learning/communication-and-language' }
+      specify { expect(page.path).to eq "/areas-of-learning/communication-and-language" }
     end
 
-    context 'when tier 3' do
-      let(:slug) { 'interactions' }
+    context "when tier 3" do
+      let(:slug) { "interactions" }
 
-      specify { expect(page.path).to eq '/areas-of-learning/communication-and-language/interactions' }
-    end
-  end
-
-  describe '#to_partial_path' do
-    context 'when footer' do
-      let(:slug) { 'accessibility' }
-
-      specify { expect(page.to_partial_path).to eq 'default' }
-    end
-
-    context 'when tier 1' do
-      let(:slug) { 'support-for-practitioners' }
-
-      specify { expect(page.to_partial_path).to eq 'cards' }
-    end
-
-    context 'when tier 2' do
-      let(:slug) { 'communication-and-language' }
-
-      specify { expect(page.to_partial_path).to eq 'side_nav' }
-    end
-
-    context 'when tier 3' do
-      let(:slug) { 'interactions' }
-
-      specify { expect(page.to_partial_path).to eq 'side_nav' }
+      specify { expect(page.path).to eq "/areas-of-learning/communication-and-language/interactions" }
     end
   end
 
-  describe 'Support content' do
-    describe 'Tier 1' do
-      let(:slug) { 'support-for-practitioners' }
+  describe "#to_partial_path" do
+    context "when footer" do
+      let(:slug) { "accessibility" }
+
+      specify { expect(page.to_partial_path).to eq "default" }
+    end
+
+    context "when tier 1" do
+      let(:slug) { "support-for-practitioners" }
+
+      specify { expect(page.to_partial_path).to eq "cards" }
+    end
+
+    context "when tier 2" do
+      let(:slug) { "communication-and-language" }
+
+      specify { expect(page.to_partial_path).to eq "side_nav" }
+    end
+
+    context "when tier 3" do
+      let(:slug) { "interactions" }
+
+      specify { expect(page.to_partial_path).to eq "side_nav" }
+    end
+  end
+
+  describe "Support content" do
+    describe "Tier 1" do
+      let(:slug) { "support-for-practitioners" }
 
       specify { expect(page).to be_children }
       specify { expect(page.pages.count).to be 13 }
     end
 
-    describe 'Tier 2' do
-      let(:slug) { 'reducing-paperwork' }
+    describe "Tier 2" do
+      let(:slug) { "reducing-paperwork" }
 
       specify { expect(page).not_to be_children }
       specify { expect(page.pages.count).to be 0 }
     end
   end
 
-  describe '#thumbnail' do
-    context 'with linked asset' do
-      let(:slug) { 'reducing-paperwork' }
+  describe "#thumbnail" do
+    context "with linked asset" do
+      let(:slug) { "reducing-paperwork" }
 
       it do
         expect(page.thumbnail).to be_a ContentfulModel::Asset
       end
     end
 
-    context 'without linked asset' do
-      let(:slug) { 'interactions' }
+    context "without linked asset" do
+      let(:slug) { "interactions" }
 
       it do
         expect(page.thumbnail).to be_nil
@@ -212,50 +212,50 @@ RSpec.describe Page, type: :model do
     end
   end
 
-  describe '#main-content' do
-    context 'when tier 1' do
-      let(:slug) { 'areas-of-learning' }
+  describe "#main-content" do
+    context "when tier 1" do
+      let(:slug) { "areas-of-learning" }
 
-      it 'has the skip to main content link' do
-        expect(page.main_content_link).to eq '/areas-of-learning#main-content'
+      it "has the skip to main content link" do
+        expect(page.main_content_link).to eq "/areas-of-learning#main-content"
       end
     end
 
-    context 'when tier 2' do
-      let(:slug) { 'communication-and-language' }
+    context "when tier 2" do
+      let(:slug) { "communication-and-language" }
 
-      it 'has the skip to main content link' do
-        expect(page.main_content_link).to eq '/areas-of-learning/communication-and-language#main-content'
+      it "has the skip to main content link" do
+        expect(page.main_content_link).to eq "/areas-of-learning/communication-and-language#main-content"
       end
     end
 
-    context 'when tier 3' do
-      let(:slug) { 'interactions' }
+    context "when tier 3" do
+      let(:slug) { "interactions" }
 
-      it 'has the skip to main content link' do
-        expect(page.main_content_link).to eq '/areas-of-learning/communication-and-language/interactions#main-content'
+      it "has the skip to main content link" do
+        expect(page.main_content_link).to eq "/areas-of-learning/communication-and-language/interactions#main-content"
       end
     end
   end
 
-  describe '.navigation_items' do
+  describe ".navigation_items" do
     before { described_class.cache.clear }
     after { described_class.cache.clear }
 
-    it 'returns an empty list when a timeout occurs' do
+    it "returns an empty list when a timeout occurs" do
       allow(described_class).to receive(:home).and_raise(HTTP::TimeoutError)
       allow(described_class).to receive(:contentful_sleep)
 
       expect(described_class.navigation_items).to eq([])
     end
 
-    it 'returns an empty list when home is unavailable' do
+    it "returns an empty list when home is unavailable" do
       allow(described_class).to receive(:home).and_return(nil)
 
       expect(described_class.navigation_items).to eq([])
     end
 
-    it 'does not memoize an empty result, so it retries next time' do
+    it "does not memoize an empty result, so it retries next time" do
       allow(described_class).to receive(:home).and_return(nil)
 
       described_class.navigation_items
@@ -265,25 +265,25 @@ RSpec.describe Page, type: :model do
     end
   end
 
-  describe '.footer_items' do
+  describe ".footer_items" do
     before { described_class.cache.clear }
     after { described_class.cache.clear }
 
-    it 'returns an empty list when a timeout occurs' do
+    it "returns an empty list when a timeout occurs" do
       allow(described_class).to receive(:footer).and_raise(HTTP::TimeoutError)
       allow(described_class).to receive(:contentful_sleep)
 
       expect(described_class.footer_items).to eq([])
     end
 
-    it 'returns an empty list when footer is unavailable' do
+    it "returns an empty list when footer is unavailable" do
       allow(described_class).to receive(:footer).and_return(nil)
 
       expect(described_class.footer_items).to eq([])
     end
   end
 
-  describe '.with_contentful_resilience' do
+  describe ".with_contentful_resilience" do
     around do |example|
       previous_cache = Rails.cache
       Rails.cache = ActiveSupport::Cache::MemoryStore.new
@@ -293,11 +293,11 @@ RSpec.describe Page, type: :model do
 
     before { Rails.cache.clear }
 
-    it 'retries timeout failures with backoff before succeeding' do
+    it "retries timeout failures with backoff before succeeding" do
       attempts = 0
       allow(described_class).to receive(:contentful_sleep)
 
-      result = described_class.with_contentful_resilience(context: 'spec-check', max_retries: 2) do
+      result = described_class.with_contentful_resilience(context: "spec-check", max_retries: 2) do
         attempts += 1
         raise HTTP::TimeoutError if attempts < 3
 
@@ -308,19 +308,19 @@ RSpec.describe Page, type: :model do
       expect(described_class).to have_received(:contentful_sleep).twice
     end
 
-    it 'opens the circuit after repeated failures' do
+    it "opens the circuit after repeated failures" do
       allow(described_class).to receive(:contentful_sleep)
 
       5.times do
         expect {
-          described_class.with_contentful_resilience(context: 'spec-circuit', max_retries: 0) do
+          described_class.with_contentful_resilience(context: "spec-circuit", max_retries: 0) do
             raise HTTP::TimeoutError
           end
         }.to raise_error(HTTP::TimeoutError)
       end
 
       expect {
-        described_class.with_contentful_resilience(context: 'spec-circuit', max_retries: 0) { :ok }
+        described_class.with_contentful_resilience(context: "spec-circuit", max_retries: 0) { :ok }
       }.to raise_error(Caching::CIRCUIT_BREAKER_ERROR)
     end
   end
