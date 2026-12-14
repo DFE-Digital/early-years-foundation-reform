@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe HomeController, type: :request do
-  describe 'GET /' do
+  describe "GET /" do
     before do
       Page.cache.clear
       Resource.cache.clear
@@ -12,11 +12,11 @@ RSpec.describe HomeController, type: :request do
       Resource.cache.clear
     end
 
-    it 'returns service unavailable when the home page cannot be loaded' do
+    it "returns service unavailable when the home page cannot be loaded" do
       allow(Page).to receive_messages(home: nil, footer: nil)
       allow(Resource).to receive(:by_name).and_return(nil)
 
-      get '/'
+      get "/"
 
       expect(response).to have_http_status(:service_unavailable)
     end

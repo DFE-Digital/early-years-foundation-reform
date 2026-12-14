@@ -12,12 +12,12 @@
 # - https://cspvalidator.org
 
 GOVUK_DOMAINS = [
-  '*.education.gov.uk',
+  "*.education.gov.uk",
 ].uniq.freeze
 
 S3_DOMAINS = [
-  '*.s3.eu-west-1.amazonaws.com',
-  '*.s3.eu-west-2.amazonaws.com',
+  "*.s3.eu-west-1.amazonaws.com",
+  "*.s3.eu-west-2.amazonaws.com",
 ].uniq.freeze
 
 GOOGLE_ANALYTICS_DOMAINS = %w[*.google-analytics.com
@@ -46,7 +46,7 @@ CLARITY_DOMAINS = %w[
 
 Rails.application.config.content_security_policy do |policy|
   # @see https://www.contentful.com/developers/docs/tutorials/general/live-preview/#set-up-live-preview
-  policy.frame_ancestors :self, 'https://app.contentful.com'
+  policy.frame_ancestors :self, "https://app.contentful.com"
 
   policy.default_src :self, :https, *GOVUK_DOMAINS
   policy.font_src    :self, :https, *GOVUK_DOMAINS, *GOOGLE_STATIC_DOMAINS, :data
@@ -54,13 +54,13 @@ Rails.application.config.content_security_policy do |policy|
   policy.frame_src   :self,
                      *GOOGLE_ANALYTICS_DOMAINS,
                      *OPTIMIZE_DOMAINS,
-                     'i.vimeocdn.com',
-                     'player.vimeo.com',
-                     'www.vimeo.com'
+                     "i.vimeocdn.com",
+                     "player.vimeo.com",
+                     "www.vimeo.com"
 
   policy.img_src     :self,
-                     'images.ctfassets.net',
-                     'placehold.co',
+                     "images.ctfassets.net",
+                     "placehold.co",
                      *GOVUK_DOMAINS,
                      *S3_DOMAINS,
                      *GOOGLE_ANALYTICS_DOMAINS, # Tracking pixels
@@ -83,8 +83,8 @@ Rails.application.config.content_security_policy do |policy|
                        *GOVUK_DOMAINS,
                        *GOOGLE_ANALYTICS_DOMAINS,
                        *CLARITY_DOMAINS,
-                       'http://localhost:3035',
-                       'ws://localhost:3035'
+                       "http://localhost:3035",
+                       "ws://localhost:3035"
     # :nocov:
   else
     policy.connect_src :self,

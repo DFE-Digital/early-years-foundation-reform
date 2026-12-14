@@ -1,4 +1,4 @@
-require 'active_support/core_ext/integer/time'
+require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -18,7 +18,7 @@ Rails.application.configure do
 
   # Ensures that a master key has been made available in either ENV["RAILS_MASTER_KEY"]
   # or in config/master.key. This key is used to decrypt credentials (and other encrypted files).
-  config.require_master_key = true unless ENV['IGNORE_SECRETS_FOR_BUILD']
+  config.require_master_key = true unless ENV["IGNORE_SECRETS_FOR_BUILD"]
 
   config.public_file_server.enabled = true
 
@@ -57,10 +57,10 @@ Rails.application.configure do
   config.log_tags = [:request_id]
 
   # Use Redis for cross-instance cache sharing when configured.
-  config.cache_store = if ENV['REDIS_URL'].present?
+  config.cache_store = if ENV["REDIS_URL"].present?
                          [:redis_cache_store,
                           {
-                            url: ENV['REDIS_URL'],
+                            url: ENV["REDIS_URL"],
                             connect_timeout: 1,
                             read_timeout: 1,
                             write_timeout: 1,
@@ -97,7 +97,7 @@ Rails.application.configure do
   # require "syslog/logger"
   # config.logger = ActiveSupport::TaggedLogging.new(Syslog::Logger.new "app-name")
 
-  if ENV['RAILS_LOG_TO_STDOUT'].present?
+  if ENV["RAILS_LOG_TO_STDOUT"].present?
     logger           = ActiveSupport::Logger.new($stdout)
     logger.formatter = config.log_formatter
     config.logger    = ActiveSupport::TaggedLogging.new(logger)

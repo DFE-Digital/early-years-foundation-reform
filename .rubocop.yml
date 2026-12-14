@@ -12,13 +12,3 @@ inherit_mode:
     - Exclude
 
 plugins: rubocop-performance
-
-AllCops:
-  TargetRubyVersion: 3.4.13
-
-Style/StringLiterals:
-  EnforcedStyle: single_quotes
-
-Style/HashSyntax:
-  EnforcedStyle: ruby19
-  EnforcedShorthandSyntax: either
