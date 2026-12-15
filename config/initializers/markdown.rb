@@ -250,6 +250,12 @@ class CustomRenderer < GovukMarkdown::Renderer
   def preprocess(document)
     CustomPreprocessor.new(document).apply_all.output
   end
+
+  # @param quote [String]
+  # @return [String]
+  def block_quote(quote)
+    Slim::Template.new("app/views/markup/_blockquote.html.slim").render(nil, quote: quote, citation: nil)
+  end
 end
 
 module CustomMarkdown
