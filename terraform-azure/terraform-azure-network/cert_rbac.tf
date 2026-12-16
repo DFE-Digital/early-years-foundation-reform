@@ -4,7 +4,7 @@ resource "azurerm_key_vault" "kv_rbac" {
   # Key Vault only deployed to the Test and Production subscription
   count = var.environment != "development" ? 1 : 0
 
-  name                        = "${var.resource_name_prefix}-kv-rbac"
+  name                        = "${var.resource_name_prefix}-rbkv"
   resource_group_name         = var.resource_group
   location                    = var.location
   tenant_id                   = data.azurerm_client_config.az_config.tenant_id
@@ -13,6 +13,9 @@ resource "azurerm_key_vault" "kv_rbac" {
   purge_protection_enabled    = true
   sku_name                    = "standard"
   enable_rbac_authorization   = true
+  # Public endpoint stays firewalled (default Deny); trusted Azure services bypass it and
+  # the deploy workflow temporarily allows the runner IP.
+  public_network_access_enabled = true
 
   network_acls {
     bypass                     = "AzureServices"
@@ -22,10 +25,11 @@ resource "azurerm_key_vault" "kv_rbac" {
   }
 
   lifecycle {
-    ignore_changes = [tags]
+    # ip_rules are managed temporarily by the deploy workflow
+    ignore_changes = [tags, network_acls[0].ip_rules]
   }
 
-  #checkov:skip=CKV_AZURE_189:Firewall restricts public access
+  #checkov:skip=CKV_AZURE_189:Firewalled (default Deny); public endpoint needed for trusted services and the deploy runner
   #checkov:skip=CKV2_AZURE_32:Private endpoint requires a self-hosted runner
 }
 
@@ -33,43 +37,48 @@ resource "azurerm_key_vault" "kv_rbac" {
 resource "azurerm_role_assignment" "kv_rbac_gh_certificates" {
   count = var.environment != "development" ? 1 : 0
 
-  scope                = azurerm_key_vault.kv_rbac[0].id
-  role_definition_name = "Key Vault Certificates Officer"
-  principal_id         = data.azurerm_client_config.az_config.object_id
+  scope                            = azurerm_key_vault.kv_rbac[0].id
+  role_definition_name             = "Key Vault Certificates Officer"
+  principal_id                     = data.azurerm_client_config.az_config.object_id
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "kv_rbac_gh_secrets" {
   count = var.environment != "development" ? 1 : 0
 
-  scope                = azurerm_key_vault.kv_rbac[0].id
-  role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = data.azurerm_client_config.az_config.object_id
+  scope                            = azurerm_key_vault.kv_rbac[0].id
+  role_definition_name             = "Key Vault Secrets Officer"
+  principal_id                     = data.azurerm_client_config.az_config.object_id
+  skip_service_principal_aad_check = true
 }
 
 # App Service resource provider: import the custom domain certificate
 resource "azurerm_role_assignment" "kv_rbac_as_secrets" {
   count = var.environment != "development" ? 1 : 0
 
-  scope                = azurerm_key_vault.kv_rbac[0].id
-  role_definition_name = "Key Vault Secrets User"
-  principal_id         = var.as_service_principal_object_id
+  scope                            = azurerm_key_vault.kv_rbac[0].id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = var.as_service_principal_object_id
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "kv_rbac_as_certificates" {
   count = var.environment != "development" ? 1 : 0
 
-  scope                = azurerm_key_vault.kv_rbac[0].id
-  role_definition_name = "Key Vault Certificate User"
-  principal_id         = var.as_service_principal_object_id
+  scope                            = azurerm_key_vault.kv_rbac[0].id
+  role_definition_name             = "Key Vault Certificate User"
+  principal_id                     = var.as_service_principal_object_id
+  skip_service_principal_aad_check = true
 }
 
 # Application Gateway managed identity: read the TLS certificate
 resource "azurerm_role_assignment" "kv_rbac_mi_secrets" {
   count = var.environment != "development" ? 1 : 0
 
-  scope                = azurerm_key_vault.kv_rbac[0].id
-  role_definition_name = "Key Vault Secrets User"
-  principal_id         = azurerm_user_assigned_identity.kv_mi[0].principal_id
+  scope                            = azurerm_key_vault.kv_rbac[0].id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = azurerm_user_assigned_identity.kv_mi[0].principal_id
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_key_vault_certificate_issuer" "kv_rbac_ca" {
