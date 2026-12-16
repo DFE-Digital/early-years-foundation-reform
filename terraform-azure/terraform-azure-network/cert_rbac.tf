@@ -30,7 +30,7 @@ resource "azurerm_key_vault" "kv_rbac" {
   #checkov:skip=CKV2_AZURE_32:Private endpoint requires a self-hosted runner
 }
 
-# Terraform / GitHub Actions: manage certificates and issuers, read secrets
+# All environments: Terraform / GitHub Actions manage certificates and issuers, read secrets
 resource "azurerm_role_assignment" "kv_rbac_gh_certificates" {
   scope                            = azurerm_key_vault.kv_rbac.id
   role_definition_name             = "Key Vault Certificates Officer"
@@ -45,7 +45,7 @@ resource "azurerm_role_assignment" "kv_rbac_gh_secrets" {
   skip_service_principal_aad_check = true
 }
 
-# App Service resource provider: import the custom domain certificate
+# Test and Production only: App Service resource provider: import the custom domain certificate
 resource "azurerm_role_assignment" "kv_rbac_as_secrets" {
   count = var.environment != "development" ? 1 : 0
 
@@ -64,7 +64,7 @@ resource "azurerm_role_assignment" "kv_rbac_as_certificates" {
   skip_service_principal_aad_check = true
 }
 
-# Application Gateway managed identity: read the TLS certificate
+# Test and Production only: Application Gateway managed identity: read the TLS certificate
 resource "azurerm_role_assignment" "kv_rbac_mi_secrets" {
   count = var.environment != "development" ? 1 : 0
 
@@ -85,6 +85,7 @@ resource "terraform_data" "kv_rbac_propagation" {
   }
 }
 
+# Test and Production only
 resource "azurerm_key_vault_certificate_issuer" "kv_rbac_ca" {
   count = var.environment != "development" ? 1 : 0
 
