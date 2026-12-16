@@ -55,5 +55,5 @@ output "kv_mi_id" {
 
 output "kv_rbac_id" {
   description = "ID of the RBAC Key Vault"
-  value       = var.environment != "development" ? azurerm_key_vault.kv_rbac[0].id : null
+  value       = azurerm_key_vault.kv_rbac.id
 }

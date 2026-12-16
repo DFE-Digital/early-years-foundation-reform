@@ -74,7 +74,6 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Allow GitHub Actions runner through Key Vault firewall
-        if: ${{ inputs.environment != 'development' }}
         env:
           RESOURCE_NAME_PREFIX: ${{ vars.RESOURCE_NAME_PREFIX }}
         run: |
@@ -269,15 +268,18 @@ jobs:
         run: terraform apply -auto-approve tfplan
 
       - name: Remove GitHub Actions runner from Key Vault firewall
-        if: ${{ always() && inputs.environment != 'development' }}
+        if: ${{ always() }}
         env:
           RESOURCE_NAME_PREFIX: ${{ vars.RESOURCE_NAME_PREFIX }}
         run: |
+          # Attempt both vaults even if one removal fails
+          status=0
           for kv in "${RESOURCE_NAME_PREFIX}-kv" "${RESOURCE_NAME_PREFIX}-rbkv"; do
             if [ -n "${GITHUB_RUNNER_IP:-}" ] && az keyvault show --name "$kv" --resource-group "${RESOURCE_NAME_PREFIX}-rg" &>/dev/null; then
               az keyvault network-rule remove \
                 --name "$kv" \
                 --resource-group "${RESOURCE_NAME_PREFIX}-rg" \
-                --ip-address "$GITHUB_RUNNER_IP"
+                --ip-address "$GITHUB_RUNNER_IP" || status=1
             fi
           done
+          exit "$status"
