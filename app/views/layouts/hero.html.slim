@@ -11,7 +11,7 @@ html.govuk-template.govuk-template--rebranded lang='en'
 
     = navigation
 
-    - if page.tier1? || page.tier2? || page.tier3?
+    - if page.breadcrumbs
       .dfe-content-page--header class='govuk-!-padding-top-1 govuk-!-padding-bottom-1'
         .dfe-width-container
           = govuk_breadcrumbs(breadcrumbs: breadcrumbs, collapse_on_mobile: true)

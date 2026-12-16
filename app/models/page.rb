@@ -56,12 +56,13 @@ class Page < ContentfulModel::Base
 
   # @return [Hash{String=>String}]
   def breadcrumbs
-    root = { "Home" => "/" }
-    list = [parent, parent&.parent, parent&.parent&.parent].compact.reverse
-    list.shift
-    list.each_with_object(root) do |page, crumbs|
-      crumbs[page.title] = page.path
-    end
+    @breadcrumbs ||= if tier1?
+                       { "Home" => "/" }
+                     elsif tier2?
+                       { "Home" => "/", parent.title => parent.path }
+                     elsif tier3?
+                       { "Home" => "/", parent.parent.title => parent.parent.path }
+                     end
   end
 
   # @return [Boolean]
