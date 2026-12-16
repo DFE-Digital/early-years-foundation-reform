@@ -55,7 +55,7 @@ Use `bin/dev` to start the process workers (watching for changes to asset files)
 > Gemfile group :test
 
 Use `bin/rspec` to run the test suite under `/spec`.
-Rails system specs use RackTest only for efficiency.
+Rails system specs use RackTest unless tagged `:js`; JavaScript system specs use Playwright.
 
 ## Using Docker
 
