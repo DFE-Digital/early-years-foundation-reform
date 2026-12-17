@@ -1,4 +1,5 @@
-.application-notice.info-notice role='note' aria-label='Information'
-  == quote
-
-p= citation
+.govuk-inset-text-wrapper
+  .govuk-inset-text role='note'
+    == quote
+  - if citation.present?
+    p= citation

@@ -61,6 +61,34 @@ describe "ContentHelper", type: :helper do
         end
       end
 
+      describe "blockquote" do
+        let(:input) do
+          <<~MARKUP
+            {blockquote}
+            Life is trying things to see if they work.
+
+            Ray Bradbury
+            {/blockquote}
+          MARKUP
+        end
+
+        it "builds the correct markup" do
+          expect(html).to eq '<div class="govuk-inset-text-wrapper"><div class="govuk-inset-text" role="note"><p class="govuk-body-m">Life is trying things to see if they work.</p></div><p>Ray Bradbury</p></div>'
+        end
+
+        context "with a standard markdown blockquote" do
+          let(:input) do
+            <<~MARKUP
+              > Life is trying things to see if they work.
+            MARKUP
+          end
+
+          it "builds the correct markup" do
+            expect(html.squish).to eq '<div class="govuk-inset-text-wrapper"><div class="govuk-inset-text" role="note"><p class="govuk-body-m">Life is trying things to see if they work.</p> </div></div>'
+          end
+        end
+      end
+
       describe "Row templates" do
         let(:input) do
           <<~MARKUP
