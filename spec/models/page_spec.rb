@@ -102,11 +102,25 @@ RSpec.describe Page, type: :model do
         expect(page.breadcrumbs).to be_a Hash
         expect(page.breadcrumbs.keys).to eq %w[
           Home
-          Accessibility
         ]
         expect(page.breadcrumbs.values).to eq [
           "/",
-          "/accessibility",
+        ]
+      end
+    end
+
+    context "when tier 2" do
+      let(:slug) { "communication-and-language" }
+
+      specify do
+        expect(page.breadcrumbs).to be_a Hash
+        expect(page.breadcrumbs.keys).to eq [
+          "Home",
+          "Areas of learning",
+        ]
+        expect(page.breadcrumbs.values).to eq [
+          "/",
+          "/areas-of-learning",
         ]
       end
     end
@@ -119,14 +133,10 @@ RSpec.describe Page, type: :model do
         expect(page.breadcrumbs.keys).to eq [
           "Home",
           "Areas of learning",
-          "Communication and language",
-          "Interactions",
         ]
         expect(page.breadcrumbs.values).to eq [
           "/",
           "/areas-of-learning",
-          "/areas-of-learning/communication-and-language",
-          "/areas-of-learning/communication-and-language/interactions",
         ]
       end
     end
