@@ -1,11 +1,12 @@
 require "ostruct"
+require "early_years_foundation_reform/markdown"
 
 module ContentHelper
-  # @see [CustomMarkdown config/initializers/markdown.rb]
+  # @see [EarlyYearsFoundationReform::Markdown lib/early_years_foundation_reform/markdown.rb]
   # @param markdown [String]
   # @return [String]
   def m(markdown, headings_start_with: "l")
-    CustomMarkdown.render(
+    EarlyYearsFoundationReform::Markdown.render(
       markdown,
       headings_start_with: headings_start_with,
       filter_html: false,
