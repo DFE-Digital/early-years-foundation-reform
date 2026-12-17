@@ -52,3 +52,8 @@ output "kv_mi_id" {
   description = "ID of the Managed Identity for the Key Vault"
   value       = var.environment != "development" ? azurerm_user_assigned_identity.kv_mi[0].id : null
 }
+
+output "kv_rbac_id" {
+  description = "ID of the RBAC Key Vault"
+  value       = azurerm_key_vault.kv_rbac.id
+}
