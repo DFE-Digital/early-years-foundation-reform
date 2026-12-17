@@ -28,4 +28,11 @@ RSpec.describe ErrorsController, type: :controller do
       expect(response).to have_http_status(:service_unavailable)
     end
   end
+
+  describe "GET #bad_request" do
+    it "returns bad_request" do
+      get :bad_request
+      expect(response).to have_http_status(:bad_request)
+    end
+  end
 end

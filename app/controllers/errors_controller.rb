@@ -14,4 +14,8 @@ class ErrorsController < ApplicationController
   def service_unavailable
     render status: :service_unavailable
   end
+
+  def bad_request
+    render status: :bad_request
+  end
 end
