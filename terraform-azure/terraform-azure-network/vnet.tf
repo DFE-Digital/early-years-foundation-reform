@@ -18,6 +18,8 @@ resource "azurerm_subnet" "webapp_snet" {
   address_prefixes     = ["172.1.1.0/26"]
   service_endpoints    = ["Microsoft.Storage"]
 
+  private_endpoint_network_policies = "Enabled"
+
   delegation {
     name = "${var.resource_name_prefix}-webapp-dn"
 
@@ -35,7 +37,7 @@ resource "azurerm_subnet" "redis_pe_snet" {
   resource_group_name  = var.resource_group
   address_prefixes     = [var.redis_private_endpoint_subnet_cidr]
   # Enables NSG enforcement for private endpoint traffic
-  private_endpoint_network_policies_enabled = true
+  private_endpoint_network_policies = "Enabled"
 }
 
 # Create Subnet for App Gateway

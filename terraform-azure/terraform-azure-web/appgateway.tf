@@ -241,6 +241,11 @@ resource "azurerm_application_gateway" "agw" {
     firewall_policy_id             = azurerm_web_application_firewall_policy.agw_wafp[0].id
     protocol                       = "Https"
     ssl_certificate_name           = local.ssl_certificate_name
+
+    custom_error_configuration {
+      status_code           = "HttpStatus400"
+      custom_error_page_url = "https://${var.webapp_custom_domain_name}/400.html"
+    }
   }
 
   request_routing_rule {
