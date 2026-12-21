@@ -26,7 +26,7 @@
     "esbuild": "0.28.2",
     "govuk-frontend": "6.6.0",
     "playwright": "^1.65.1",
-    "sass": "1.109.0"
+    "sass": "2.1.0"
   },
   "devDependencies": {
     "cheerio": "1.2.0",
