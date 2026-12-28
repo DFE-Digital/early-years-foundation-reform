@@ -2,7 +2,7 @@ source "https://rubygems.org"
 
 ruby "3.4.13"
 
-gem "puma", "~> 8.2.0"
+gem "puma", "~> 8.2.1"
 gem "rails", "~> 8.0.5.2"
 
 gem "bootsnap", require: false
